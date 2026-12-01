@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Datasets
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Experimental outputs
+reports/train.csv
+reports/test.csv
+reports/*metrics.csv
+reports/ranking.csv
+reports/*.npz
+reports/*_smoke*.csv
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+Thumbs.db
+.DS_Store
