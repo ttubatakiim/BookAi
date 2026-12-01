@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,experiment,model,stage,threshold,users,cf_users,als_users,recommendations,setup_seconds,evaluation_seconds,runtime_seconds
+0.08517770902505283,0.14706329489003803,0.13556563735473934,EXP-008B,Adaptive_Hybrid,validation,50,53008,2118,50890,530080,3.533308899990516,43.74814310000511,48.312691600003745
