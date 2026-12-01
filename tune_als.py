@@ -35,6 +35,16 @@ for experiment, factors, alpha, reg, iterations in experiments:
 
     summary_path = OUT / f"{prefix}_summary.csv"
 
+    float_prefix = (
+        f"implicit_als_validation_f{factors}"
+        f"_i{iterations}_r{float(reg)}_a{float(alpha)}"
+    )
+
+    float_summary_path = OUT / f"{float_prefix}_summary.csv"
+
+    if not summary_path.exists():
+        summary_path = float_summary_path
+
     print("\n" + "=" * 65, flush=True)
     print("EXPERIMENT:", experiment, flush=True)
     print(
@@ -183,3 +193,4 @@ print("\nTotal experiment runner seconds:",
       round(time.perf_counter() - total_start, 2))
 
 print("HYPERPARAMETER EXPERIMENTS COMPLETED")
+
