@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,model,users,factors,iterations,regularization,train_rmse,training_seconds,evaluation_seconds,runtime_seconds
+0.0004405368926214757,0.0003185868900852513,0.00041225407813483164,Explicit_Regularized_ALS,53344,32,10,0.1,0.5125764588034845,44.653455299994675,38.075361299997894,85.23159599999781
