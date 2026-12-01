@@ -21,6 +21,7 @@ experiments = [
     ("EXP-007F", 64, 40, 0.1, 10),
     ("EXP-007G", 16, 40, 0.1, 10),
     ("EXP-007H", 32, 40, 0.1, 20),
+    ("EXP-007I", 64, 1, 0.1, 10),
 ]
 
 results = []
@@ -193,4 +194,5 @@ print("\nTotal experiment runner seconds:",
       round(time.perf_counter() - total_start, 2))
 
 print("HYPERPARAMETER EXPERIMENTS COMPLETED")
+
 
