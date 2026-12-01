@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,model,users,neighbors,batch_size,runtime_seconds
+0.08199328403259885,0.14284895998080802,0.12994409604915494,User_CF_Cosine,53008,30,128,99.46468000000459

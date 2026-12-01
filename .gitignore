@@ -31,3 +31,6 @@ reports/*_smoke*.csv
 # OS
 Thumbs.db
 .DS_Store
+
+reports/fit.csv
+reports/validation.csv
