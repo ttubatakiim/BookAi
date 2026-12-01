@@ -1,0 +1,2 @@
+threshold,low_cf_weight,high_cf_weight,low_users,high_users,precision@10,recall@10,ndcg@10
+75,0.75,0.5,19634,33374,0.08912428312707517,0.1548148915154839,0.14105216316330366

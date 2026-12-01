@@ -34,3 +34,5 @@ Thumbs.db
 
 reports/fit.csv
 reports/validation.csv
+
+reports/*_recommendations.csv

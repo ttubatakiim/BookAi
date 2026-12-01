@@ -1,0 +1,2 @@
+experiment,configuration,stage,threshold,low_cf_weight,high_cf_weight,users,precision@10,recall@10,ndcg@10,recommendations,unique_books,catalog_size,catalog_coverage
+EXP-011B,reference_t50,validation,50,1.0,0.5,53008,0.08882055538786598,0.1542114111782841,0.14098259366863358,530080,2592,10000,0.2592

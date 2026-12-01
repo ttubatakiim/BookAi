@@ -1,0 +1,2 @@
+experiment,model,stage,cf_weight,als_weight,rank_constant,candidates,users,precision@10,recall@10,ndcg@10,recommendations,unique_books,catalog_size,catalog_coverage,fusion_seconds
+EXP-010,Weighted_RRF,validation,0.75,0.25,60,100,53008,0.08850173558708119,0.15394447730180072,0.1400554126529294,530080,3061,10000,0.3061,4.77714640297927

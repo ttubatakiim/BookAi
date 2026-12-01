@@ -1,4 +1,4 @@
-﻿import os
+import os
 
 os.environ["OMP_NUM_THREADS"] = "4"
 os.environ["OPENBLAS_NUM_THREADS"] = "4"
@@ -12,7 +12,7 @@ import numpy as np
 import pandas as pd
 
 from scipy.sparse import csr_matrix
-from sklearn.preprocessing import normalize
+from src.user_cf import UserBasedCF
 from src.baseline import metrics
 
 ROOT = Path(__file__).resolve().parent
@@ -22,206 +22,156 @@ BATCH_SIZE = 128
 NEIGHBORS = 30
 TOP_K = 10
 
-parser = argparse.ArgumentParser()
-parser.add_argument("--limit", type=int, default=0)
-args = parser.parse_args()
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int, default=0)
+    args = parser.parse_args()
 
-start = time.perf_counter()
+    start = time.perf_counter()
 
-print("Loading train and test data...", flush=True)
+    print("Loading train and test data...", flush=True)
 
-train = pd.read_csv(OUT / "fit.csv")
-test = pd.read_csv(OUT / "validation.csv")
+    train = pd.read_csv(OUT / "fit.csv")
+    test = pd.read_csv(OUT / "validation.csv")
 
-users = np.sort(train.user_id.unique())
-books = np.sort(train.book_id.unique())
+    users = np.sort(train.user_id.unique())
+    books = np.sort(train.book_id.unique())
 
-user_map = {u: i for i, u in enumerate(users)}
+    user_map = {u: i for i, u in enumerate(users)}
 
-row = np.searchsorted(users, train.user_id)
-col = np.searchsorted(books, train.book_id)
+    row = np.searchsorted(users, train.user_id)
+    col = np.searchsorted(books, train.book_id)
 
-matrix = csr_matrix(
-    (train.rating.to_numpy(dtype=np.float32),
-     (row, col)),
-    shape=(len(users), len(books))
-)
-
-normalized = normalize(
-    matrix, norm="l2", axis=1
-).tocsr()
-
-positive = matrix.copy()
-positive.data = (positive.data >= 4).astype(np.float32)
-positive.eliminate_zeros()
-
-normalized_t = normalized.T.tocsr()
-
-fallback = np.argsort(
-    -np.asarray(matrix.getnnz(axis=0)),
-    kind="stable"
-)
-
-relevant = (
-    test[test.rating >= 4]
-    .groupby("user_id").book_id
-    .agg(set).to_dict()
-)
-
-eligible = [
-    user_map[u]
-    for u in relevant
-    if u in user_map
-]
-
-if args.limit > 0:
-    rng = np.random.default_rng(42)
-    eligible = sorted(rng.choice(
-        eligible,
-        size=min(args.limit, len(eligible)),
-        replace=False
-    ).tolist())
-
-print("Matrix shape:", matrix.shape)
-print("Nonzero entries:", matrix.nnz)
-print("Matrix dtype:", matrix.dtype)
-print("Neighbors:", NEIGHBORS)
-print("Batch size:", BATCH_SIZE)
-print("Evaluating users:", len(eligible))
-
-results = []
-
-for offset in range(0, len(eligible), BATCH_SIZE):
-
-    batch = np.asarray(
-        eligible[offset:offset + BATCH_SIZE]
+    matrix = csr_matrix(
+        (train.rating.to_numpy(dtype=np.float32),
+         (row, col)),
+        shape=(len(users), len(books))
     )
 
-    similarities = (
-        normalized[batch] @ normalized_t
-    ).toarray()
+    cf_model = UserBasedCF(matrix, NEIGHBORS)
 
-    for j, u in enumerate(batch):
-
-        sims = similarities[j]
-        sims[u] = -np.inf
-
-        k = min(NEIGHBORS, len(users) - 1)
-
-        neighbors = np.argpartition(
-            sims, -k
-        )[-k:]
-
-        neighbors = neighbors[
-            sims[neighbors] > 0
-        ]
-
-        weights = sims[neighbors]
-
-        scores = np.asarray(
-            positive[neighbors].T @ weights
-        ).ravel()
-
-        seen = set(matrix[u].indices)
-
-        scores[list(seen)] = -np.inf
-
-        candidates = np.flatnonzero(
-            scores > 0
-        )
-
-        order = np.lexsort(
-            (candidates, -scores[candidates])
-        )
-
-        selected = candidates[
-            order[:TOP_K]
-        ].tolist()
-
-        excluded = seen | set(selected)
-
-        for b in fallback:
-            if len(selected) >= TOP_K:
-                break
-            if b not in excluded:
-                selected.append(int(b))
-                excluded.add(int(b))
-
-        predicted = books[selected].tolist()
-
-        actual = relevant[users[u]]
-
-        results.append([
-            users[u],
-            len(seen),
-            *metrics(predicted, actual, TOP_K)
-        ])
-
-    completed = min(
-        offset + BATCH_SIZE,
-        len(eligible)
+    relevant = (
+        test[test.rating >= 4]
+        .groupby("user_id").book_id
+        .agg(set).to_dict()
     )
 
-    if offset % (BATCH_SIZE * 10) == 0 or completed == len(eligible):
-        elapsed = time.perf_counter() - start
-        print(
-            f"Progress: {completed}/{len(eligible)} "
-            f"({completed / len(eligible):.1%}) "
-            f"Elapsed: {elapsed:.1f}s",
-            flush=True
+    eligible = [
+        user_map[u]
+        for u in relevant
+        if u in user_map
+    ]
+
+    if args.limit > 0:
+        rng = np.random.default_rng(42)
+        eligible = sorted(rng.choice(
+            eligible,
+            size=min(args.limit, len(eligible)),
+            replace=False
+        ).tolist())
+
+    print("Matrix shape:", matrix.shape)
+    print("Nonzero entries:", matrix.nnz)
+    print("Matrix dtype:", matrix.dtype)
+    print("Neighbors:", NEIGHBORS)
+    print("Batch size:", BATCH_SIZE)
+    print("Evaluating users:", len(eligible))
+
+    results = []
+
+    for offset in range(0, len(eligible), BATCH_SIZE):
+
+        batch = np.asarray(
+            eligible[offset:offset + BATCH_SIZE]
         )
 
-cols = [
-    "precision@10",
-    "recall@10",
-    "ndcg@10"
-]
+        recommendations = cf_model.recommend_batch(
+            batch, TOP_K
+        )
 
-result = pd.DataFrame(
-    results,
-    columns=["user_id", "train_count", *cols]
-)
+        for j, u in enumerate(batch):
 
-suffix = "_smoke" if args.limit > 0 else ""
+            selected = recommendations[j]
+            seen = set(matrix[u].indices)
+            predicted = books[selected].tolist()
 
-result.to_csv(
-    OUT / f"user_cf_cosine_validation{suffix}_metrics.csv",
-    index=False
-)
+            actual = relevant[users[u]]
 
-result["group"] = pd.cut(
-    result.train_count,
-    [0, 20, 50, float("inf")],
-    labels=["1-20", "21-50", "51+"]
-)
+            results.append([
+                users[u],
+                len(seen),
+                *metrics(predicted, actual, TOP_K)
+            ])
 
-grouped = result.groupby(
-    "group", observed=True
-)[cols].agg(["mean", "count"])
+        completed = min(
+            offset + BATCH_SIZE,
+            len(eligible)
+        )
 
-grouped.to_csv(
-    OUT / f"user_cf_cosine_validation{suffix}_groups.csv"
-)
+        if offset % (BATCH_SIZE * 10) == 0 or completed == len(eligible):
+            elapsed = time.perf_counter() - start
+            print(
+                f"Progress: {completed}/{len(eligible)} "
+                f"({completed / len(eligible):.1%}) "
+                f"Elapsed: {elapsed:.1f}s",
+                flush=True
+            )
 
-elapsed = time.perf_counter() - start
+    cols = [
+        "precision@10",
+        "recall@10",
+        "ndcg@10"
+    ]
 
-print("\nUSER-BASED CF RESULTS")
-print(result[cols].mean())
-print("\nGROUP ANALYSIS")
-print(grouped)
-print("\nRuntime seconds:", round(elapsed, 2))
+    result = pd.DataFrame(
+        results,
+        columns=["user_id", "train_count", *cols]
+    )
 
-summary = result[cols].mean().to_dict()
-summary.update({
-    "model": "User_CF_Cosine",
-    "users": len(result),
-    "neighbors": NEIGHBORS,
-    "batch_size": BATCH_SIZE,
-    "runtime_seconds": elapsed
-})
+    suffix = "_smoke" if args.limit > 0 else ""
 
-pd.DataFrame([summary]).to_csv(
-    OUT / f"user_cf_cosine_validation{suffix}_summary.csv",
-    index=False
-)
+    result.to_csv(
+        OUT / f"user_cf_cosine_validation{suffix}_metrics.csv",
+        index=False
+    )
 
+    result["group"] = pd.cut(
+        result.train_count,
+        [0, 20, 50, float("inf")],
+        labels=["1-20", "21-50", "51+"]
+    )
+
+    grouped = result.groupby(
+        "group", observed=True
+    )[cols].agg(["mean", "count"])
+
+    grouped.to_csv(
+        OUT / f"user_cf_cosine_validation{suffix}_groups.csv"
+    )
+
+    elapsed = time.perf_counter() - start
+
+    print("\nUSER-BASED CF RESULTS")
+    print(result[cols].mean())
+    print("\nGROUP ANALYSIS")
+    print(grouped)
+    print("\nRuntime seconds:", round(elapsed, 2))
+
+    summary = result[cols].mean().to_dict()
+    summary.update({
+        "model": "User_CF_Cosine",
+        "users": len(result),
+        "neighbors": NEIGHBORS,
+        "batch_size": BATCH_SIZE,
+        "runtime_seconds": elapsed
+    })
+
+    pd.DataFrame([summary]).to_csv(
+        OUT / f"user_cf_cosine_validation{suffix}_summary.csv",
+        index=False
+    )
+
+
+
+if __name__ == "__main__":
+    main()
