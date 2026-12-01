@@ -1,0 +1,2 @@
+experiment,model,stage,users,precision@10,recall@10,ndcg@10,recommendations,unique_books,catalog_size,catalog_coverage,average_recommendation_popularity,fusion_seconds
+EXP-012C,cosine_cf,test,53344,0.2346393221355729,0.1593743096584993,0.2789876303872943,533440,4587,10000,0.4587,6913.803468056389,0.04000989827909507

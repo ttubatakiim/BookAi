@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,model,stage,users,factors,iterations,regularization,alpha,positive_interactions,objective,training_seconds,evaluation_seconds,runtime_seconds
+0.24350067486502702,0.16233868418978206,0.2908520324372166,Implicit_ALS,test,53344,64,10,0.1,1.0,3311711,4658086.54152892,118.6962698000134,61.895263399987016,185.13920209999196
