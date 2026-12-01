@@ -157,3 +157,63 @@ class AdaptiveHybrid:
         return self.recommend_batch(
             [user_index], k
         )[0]
+
+
+def weighted_rrf(
+    cf_items,
+    als_items,
+    weight=0.5,
+    rank_constant=60,
+    k=10
+):
+
+    if not 0 <= weight <= 1:
+        raise ValueError(
+            "Weight must be between 0 and 1."
+        )
+
+    if rank_constant <= 0:
+        raise ValueError(
+            "Rank constant must be positive."
+        )
+
+    if k < 0:
+        raise ValueError(
+            "k must be non-negative."
+        )
+
+    scores = {}
+
+    for items, model_weight in [
+        (cf_items, weight),
+        (als_items, 1 - weight)
+    ]:
+
+        if model_weight == 0:
+            continue
+
+        unique_items = list(
+            dict.fromkeys(items)
+        )
+
+        for rank, item in enumerate(
+            unique_items, start=1
+        ):
+
+            item = int(item)
+
+            scores[item] = (
+                scores.get(item, 0.0)
+                + model_weight
+                / (rank_constant + rank)
+            )
+
+    ranked = sorted(
+        scores,
+        key=lambda item: (
+            -scores[item],
+            item
+        )
+    )
+
+    return ranked[:k]
