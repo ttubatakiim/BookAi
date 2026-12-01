@@ -217,3 +217,35 @@ def weighted_rrf(
     )
 
     return ranked[:k]
+
+
+def select_weight(
+    interaction_count,
+    threshold=50,
+    low_weight=1.0,
+    high_weight=0.5
+):
+
+    if interaction_count < 0:
+        raise ValueError(
+            "Interaction count cannot be negative."
+        )
+
+    if threshold < 1:
+        raise ValueError(
+            "Threshold must be positive."
+        )
+
+    if not 0 <= low_weight <= 1:
+        raise ValueError("Invalid low weight.")
+
+    if not 0 <= high_weight <= 1:
+        raise ValueError("Invalid high weight.")
+
+    if interaction_count == 0:
+        return None
+
+    if interaction_count <= threshold:
+        return low_weight
+
+    return high_weight
