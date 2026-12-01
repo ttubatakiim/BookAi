@@ -1,0 +1,2 @@
+precision@10,recall@10,ndcg@10,model,users,neighbors,batch_size,runtime_seconds
+0.13099130173965207,0.09112526916645083,0.1613384290606549,User_CF_Mean_Centered,53344,30,128,108.50832329998957
