@@ -38,3 +38,5 @@ reports/validation.csv
 reports/*_recommendations.csv
 
 reports/benchmark_backup/*_metrics.csv
+
+/data/app/
