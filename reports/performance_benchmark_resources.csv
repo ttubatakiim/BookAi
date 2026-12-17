@@ -1,0 +1,2 @@
+experiment,seed,threads,users,repeats,data_setup_seconds,als_factor_load_seconds,cf_setup_seconds,als_factor_file_mb,als_factor_arrays_mb,csr_matrix_mb,initial_rss_mb,setup_rss_mb,final_rss_mb,total_runtime_seconds
+EXP-016,42,4,256,3,1.3226623999653384,0.07909820001805201,0.11299009999493137,14.47498893737793,15.484375,36.8444938659668,145.4296875,312.0234375,317.54296875,23.177022599964403
