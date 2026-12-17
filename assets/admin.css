@@ -1,0 +1,21 @@
+﻿.block-container {
+    max-width: 1500px;
+    padding-top: 2rem;
+}
+[data-testid="stSidebar"] {
+    background: #e8ece7;
+    border-right: 1px solid #d6ded5;
+}
+[data-testid="stMetric"] {
+    background: #ffffff;
+    border: 1px solid #dfe4dd;
+    padding: 20px;
+    border-radius: 5px;
+}
+h1, h2, h3 {
+    font-weight: 600 !important;
+    letter-spacing: -0.6px;
+}
+.stButton button {
+    border-radius: 4px;
+}
