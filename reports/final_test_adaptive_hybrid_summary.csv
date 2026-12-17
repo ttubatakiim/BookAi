@@ -1,0 +1,2 @@
+experiment,model,stage,users,precision@10,recall@10,ndcg@10,recommendations,unique_books,catalog_size,catalog_coverage,average_recommendation_popularity,fusion_seconds
+EXP-012C,adaptive_hybrid,test,53344,0.2446854379124175,0.16488302110162045,0.2926716681716434,533440,2023,10000,0.2023,5417.38310775345,0.027380001090932637

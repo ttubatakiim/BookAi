@@ -1,0 +1,2 @@
+experiment,model,stage,users,precision@10,recall@10,ndcg@10,recommendations,unique_books,catalog_size,catalog_coverage,average_recommendation_popularity,fusion_seconds
+EXP-012C,adaptive_weighted_optimized,test,53344,0.2564205908818236,0.17336954099150823,0.30426100587216515,533440,2769,10000,0.2769,5562.531690536893,5.1600576004129834

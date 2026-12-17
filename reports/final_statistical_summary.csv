@@ -1,0 +1,2 @@
+experiment,users,overall_comparisons,group_comparisons,bootstrap_iterations,seed,alpha,runtime_seconds
+EXP-014,53344,15,15,2000,42,0.05,12.13203340000473

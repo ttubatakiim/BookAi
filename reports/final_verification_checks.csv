@@ -1,0 +1,31 @@
+check,status
+Train and test row counts,PASS
+Train-test separation,PASS
+Fit-validation separation,PASS
+Fit plus validation equals train,PASS
+Eligible user count,PASS
+cosine_cf user alignment,PASS
+cosine_cf recommendation structure,PASS
+cosine_cf seen-item exclusion,PASS
+cosine_cf metric reconstruction,PASS
+implicit_als user alignment,PASS
+implicit_als recommendation structure,PASS
+implicit_als seen-item exclusion,PASS
+implicit_als metric reconstruction,PASS
+adaptive_hybrid user alignment,PASS
+adaptive_hybrid recommendation structure,PASS
+adaptive_hybrid seen-item exclusion,PASS
+adaptive_hybrid metric reconstruction,PASS
+weighted_hybrid user alignment,PASS
+weighted_hybrid recommendation structure,PASS
+weighted_hybrid seen-item exclusion,PASS
+weighted_hybrid metric reconstruction,PASS
+adaptive_weighted_balanced user alignment,PASS
+adaptive_weighted_balanced recommendation structure,PASS
+adaptive_weighted_balanced seen-item exclusion,PASS
+adaptive_weighted_balanced metric reconstruction,PASS
+adaptive_weighted_optimized user alignment,PASS
+adaptive_weighted_optimized recommendation structure,PASS
+adaptive_weighted_optimized seen-item exclusion,PASS
+adaptive_weighted_optimized metric reconstruction,PASS
+Total recommendation count,PASS
