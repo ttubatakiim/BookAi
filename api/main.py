@@ -6,7 +6,7 @@ from api.routers.auth import router as auth_router
 from api.routers.books import router as books_router
 from api.routers.library import router as library_router, ratings_router
 from api.routers.recommendations import router as recommendations_router
-
+from api.routers import admin
 
 app = FastAPI(
     title="BookAI API",
@@ -41,7 +41,7 @@ app.include_router(books_router)
 app.include_router(library_router)
 app.include_router(ratings_router)
 app.include_router(recommendations_router)
-
+app.include_router(admin.router)
 
 @app.get("/", tags=["System"])
 def root():
