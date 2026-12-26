@@ -1,0 +1,38 @@
+﻿.block-container {
+    max-width: 1380px;
+    padding-top: 2rem;
+}
+[data-testid="stSidebar"] {
+    display: none;
+}
+h1, h2 {
+    font-family: Georgia, serif !important;
+    font-weight: 500 !important;
+    letter-spacing: -1px;
+}
+.bookai-brand {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    color: #243e32;
+    letter-spacing: -2px;
+}
+.reader-hero {
+    background: #e9ebe1;
+    padding: 32px 36px;
+    margin: 18px 0 28px;
+    border-left: 4px solid #365b47;
+}
+.reader-hero h1 {
+    font-size: 42px;
+    color: #243e32;
+}
+.reader-hero p {
+    color: #57655a;
+}
+[data-testid="stImage"] img {
+    object-fit: contain;
+}
+.stButton button, .stLinkButton a {
+    border-radius: 4px;
+    font-size: 13px;
+}

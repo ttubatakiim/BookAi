@@ -1,0 +1,7 @@
+model,users,exact_matches,mismatches,match_rate
+cosine_cf,117,117,0,1.0
+implicit_als,117,117,0,1.0
+adaptive_hybrid,117,117,0,1.0
+weighted_hybrid,117,117,0,1.0
+adaptive_weighted_balanced,117,117,0,1.0
+adaptive_weighted_optimized,117,117,0,1.0
