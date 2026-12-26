@@ -5,6 +5,7 @@ from fastapi.responses import JSONResponse
 from api.routers.auth import router as auth_router
 from api.routers.books import router as books_router
 from api.routers.library import router as library_router, ratings_router
+from api.routers.recommendations import router as recommendations_router
 
 
 app = FastAPI(
@@ -39,6 +40,7 @@ app.include_router(auth_router)
 app.include_router(books_router)
 app.include_router(library_router)
 app.include_router(ratings_router)
+app.include_router(recommendations_router)
 
 
 @app.get("/", tags=["System"])
