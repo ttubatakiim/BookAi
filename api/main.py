@@ -1,10 +1,39 @@
-﻿from fastapi import FastAPI
+﻿from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from api.routers.auth import router as auth_router
+
 
 app = FastAPI(
     title="BookAI API",
     description="Personalized book recommendation platform",
     version="0.6.0"
 )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    errors = [
+        {
+            "loc": error["loc"],
+            "msg": error["msg"],
+            "type": error["type"]
+        }
+        for error in exc.errors()
+    ]
+
+    return JSONResponse(
+        status_code=422,
+        content={"detail": errors},
+        headers={"Cache-Control": "no-store"}
+    )
+
+
+app.include_router(auth_router)
 
 
 @app.get("/", tags=["System"])
