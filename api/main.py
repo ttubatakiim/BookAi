@@ -3,6 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from api.routers.auth import router as auth_router
+from api.routers.books import router as books_router
 
 
 app = FastAPI(
@@ -34,6 +35,7 @@ async def validation_error_handler(
 
 
 app.include_router(auth_router)
+app.include_router(books_router)
 
 
 @app.get("/", tags=["System"])
@@ -50,3 +52,4 @@ def health_check():
         "status": "ok",
         "service": "bookai-api"
     }
+
