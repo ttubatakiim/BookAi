@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 
 import './index.css'
+import ReaderApp from './reader/ReaderApp'
+import { api, ApiError } from './services/api'
 
 type User = {
   id: number
@@ -38,11 +40,7 @@ type Book = {
   image_url?: string | null
 }
 
-type Recommendations = {
-  effective_model: string
-  interaction_count: number
-  books: Book[]
-}
+
 
 type Dashboard = {
   accounts: {
@@ -68,54 +66,7 @@ type Dashboard = {
 
 const TOKEN_KEY = 'bookai_session'
 
-class ApiError extends Error {
-  status: number
 
-  constructor(status: number, message: string) {
-    super(message)
-    this.status = status
-  }
-}
-
-async function api<T>(
-  path: string,
-  options: RequestInit = {},
-  token?: string,
-): Promise<T> {
-  const headers = new Headers(options.headers)
-
-  if (options.body) {
-    headers.set('Content-Type', 'application/json')
-  }
-
-  if (token) {
-    headers.set('Authorization', `Bearer ${token}`)
-  }
-
-  const response = await fetch(`/api/v1${path}`, {
-    ...options,
-    headers,
-  })
-
-  if (!response.ok) {
-    const data = await response.json().catch(() => null)
-
-    const message =
-      typeof data?.detail === 'string'
-        ? data.detail
-        : response.status === 422
-          ? 'Girilen bilgileri kontrol edin.'
-          : 'İşlem gerçekleştirilemedi.'
-
-    throw new ApiError(response.status, message)
-  }
-
-  if (response.status === 204) {
-    return undefined as T
-  }
-
-  return response.json() as Promise<T>
-}
 
 function Brand({ studio = false }: { studio?: boolean }) {
   return (
@@ -391,95 +342,7 @@ function AuthPage({
   )
 }
 
-function ReaderHome({
-  session,
-  onLogout,
-  onExpired,
-}: {
-  session: Session
-  onLogout: () => void
-  onExpired: () => void
-}) {
-  const [data, setData] = useState<Recommendations | null>(null)
-  const [error, setError] = useState('')
 
-  useEffect(() => {
-    let active = true
-
-    api<Recommendations>(
-      '/recommendations?limit=12',
-      {},
-      session.access_token,
-    )
-      .then((result) => {
-        if (active) setData(result)
-      })
-      .catch((err) => {
-        if (!active) return
-
-        if (err instanceof ApiError && err.status === 401) {
-          onExpired()
-        } else {
-          setError('Öneriler yüklenemedi. Backend bağlantısını kontrol edin.')
-        }
-      })
-
-    return () => {
-      active = false
-    }
-  }, [session.access_token, onExpired])
-
-  return (
-    <main className="reader-page">
-      <nav className="reader-nav">
-        <Brand />
-
-        <div className="account-area">
-          <span>{session.user.display_name}</span>
-          <button className="logout-button" onClick={onLogout}>
-            <LogOut size={17} />
-            Çıkış
-          </button>
-        </div>
-      </nav>
-
-      <div className="reader-content">
-        <header className="reader-heading">
-          <p className="eyebrow">KİTAP KEŞFİ</p>
-          <h1>Merhaba, {session.user.display_name}.</h1>
-          <p>Bir sonraki okuyacağınız kitabı bulun.</p>
-        </header>
-
-        <section>
-          <h2 className="section-heading">
-            {data?.effective_model === 'popularity'
-              ? 'Popüler kitaplar'
-              : 'Sizin için seçtiklerimiz'}
-          </h2>
-
-          {error && <p className="error-message">{error}</p>}
-
-          {!data && !error && <p>Kitaplar yükleniyor...</p>}
-
-          {data && (
-            <div className="book-grid">
-              {data.books.map((book) => (
-                <article className="book-item" key={book.book_id}>
-                  <BookCover book={book} />
-                  <h3>{book.title}</h3>
-                  <p>{book.authors}</p>
-                  <div className="book-rating">
-                    ★ {book.average_rating.toFixed(2)}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </main>
-  )
-}
 
 function AdminHome({
   session,
@@ -715,11 +578,11 @@ function Application() {
         />
 
         <Route
-          path="/discover"
+          path="/discover/*"
           element={
             session?.user.role === 'USER'
               ? (
-                <ReaderHome
+                <ReaderApp
                   session={session}
                   onLogout={logout}
                   onExpired={clearSession}
