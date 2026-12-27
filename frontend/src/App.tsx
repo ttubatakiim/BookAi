@@ -11,12 +11,12 @@ import {
   ArrowRight,
   Eye,
   EyeOff,
-  LogOut,
 } from 'lucide-react'
 
 import './index.css'
 import ReaderApp from './reader/ReaderApp'
 import { api, ApiError } from './services/api'
+import AdminApp from './admin/AdminApp'
 
 type User = {
   id: number
@@ -40,29 +40,6 @@ type Book = {
   image_url?: string | null
 }
 
-
-
-type Dashboard = {
-  accounts: {
-    total: number
-    readers: number
-    active: number
-    administrators: number
-  }
-  library: {
-    total: number
-    favorites: number
-    reading: number
-    completed: number
-  }
-  ratings: {
-    total: number
-    average_rating: number | null
-  }
-  catalog_size: number
-  model_count: number
-  default_model: string
-}
 
 const TOKEN_KEY = 'bookai_session'
 
@@ -344,135 +321,6 @@ function AuthPage({
 
 
 
-function AdminHome({
-  session,
-  onLogout,
-  onExpired,
-}: {
-  session: Session
-  onLogout: () => void
-  onExpired: () => void
-}) {
-  const [data, setData] = useState<Dashboard | null>(null)
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    let active = true
-
-    api<Dashboard>(
-      '/admin/dashboard',
-      {},
-      session.access_token,
-    )
-      .then((result) => {
-        if (active) setData(result)
-      })
-      .catch((err) => {
-        if (!active) return
-
-        if (err instanceof ApiError && err.status === 401) {
-          onExpired()
-        } else {
-          setError('Yönetim verileri yüklenemedi.')
-        }
-      })
-
-    return () => {
-      active = false
-    }
-  }, [session.access_token, onExpired])
-
-  const format = (value: number) =>
-    value.toLocaleString('tr-TR')
-
-  return (
-    <main className="admin-layout">
-      <aside className="admin-sidebar">
-        <Brand studio />
-
-        <nav>
-          <div className="admin-current">Genel bakış</div>
-        </nav>
-
-        <div className="admin-account">
-          <strong>{session.user.display_name}</strong>
-          <span>Yönetici</span>
-
-          <button className="logout-button" onClick={onLogout}>
-            <LogOut size={17} />
-            Oturumu kapat
-          </button>
-        </div>
-      </aside>
-
-      <section className="admin-main">
-        <header className="admin-heading">
-          <h1>Sistem genel bakış</h1>
-          <p>Uygulama hesapları, katalog ve öneri sistemi.</p>
-        </header>
-
-        {error && <div className="error-message">{error}</div>}
-
-        {!data && !error && <p>Veriler yükleniyor...</p>}
-
-        {data && (
-          <>
-            <div className="metric-grid">
-              {[
-                ['Uygulama hesapları', data.accounts.total],
-                ['Aktif hesaplar', data.accounts.active],
-                ['Kitap kataloğu', data.catalog_size],
-                ['Öneri modelleri', data.model_count],
-              ].map(([name, value]) => (
-                <article className="metric-card" key={name}>
-                  <span>{name}</span>
-                  <strong>{format(Number(value))}</strong>
-                </article>
-              ))}
-            </div>
-
-            <div className="admin-detail-grid">
-              <article className="admin-card">
-                <h2>Okuyucu etkileşimleri</h2>
-                <dl>
-                  <div>
-                    <dt>Kitaplık kayıtları</dt>
-                    <dd>{format(data.library.total)}</dd>
-                  </div>
-                  <div>
-                    <dt>Favoriler</dt>
-                    <dd>{format(data.library.favorites)}</dd>
-                  </div>
-                  <div>
-                    <dt>Okunmakta olan kitaplar</dt>
-                    <dd>{format(data.library.reading)}</dd>
-                  </div>
-                  <div>
-                    <dt>Tamamlanan kitaplar</dt>
-                    <dd>{format(data.library.completed)}</dd>
-                  </div>
-                  <div>
-                    <dt>Verilen puanlar</dt>
-                    <dd>{format(data.ratings.total)}</dd>
-                  </div>
-                </dl>
-              </article>
-
-              <article className="admin-card">
-                <h2>Model yapılandırması</h2>
-                <p>Varsayılan öneri modeli</p>
-                <strong className="model-name">
-                  {data.default_model.replaceAll('_', ' ')}
-                </strong>
-              </article>
-            </div>
-          </>
-        )}
-      </section>
-    </main>
-  )
-}
-
 function Application() {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(
@@ -593,11 +441,11 @@ function Application() {
         />
 
         <Route
-          path="/admin"
+  path="/admin/*"
           element={
             session?.user.role === 'ADMIN'
               ? (
-                <AdminHome
+                <AdminApp
                   session={session}
                   onLogout={logout}
                   onExpired={clearSession}
