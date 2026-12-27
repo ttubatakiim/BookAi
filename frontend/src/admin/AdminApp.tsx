@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Database,
   Check,
+  FlaskConical,
 } from 'lucide-react'
 import {
   ResponsiveContainer,
@@ -31,10 +32,12 @@ import {
   YAxis,
   Tooltip,
   Legend,
+
 } from 'recharts'
 
 import { api, ApiError } from '../services/api'
 import './admin.css'
+import ResearchLab from './ResearchLab'
 
 type AdminProps = {
   session: {
@@ -1169,6 +1172,10 @@ export default function AdminApp({
             <Activity size={19} />
             Performans
           </NavLink>
+<NavLink to="/admin/research">
+  <FlaskConical size={19} />
+  Model laboratuvarı
+</NavLink>
         </nav>
 
         <div className="s-account">
@@ -1236,7 +1243,10 @@ export default function AdminApp({
                 />
               }
             />
-
+<Route
+  path="research"
+  element={<ResearchLab {...props} />}
+/>
             <Route
               path="*"
               element={<Navigate to="/admin" replace />}
